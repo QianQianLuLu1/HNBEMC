@@ -27,3 +27,9 @@
 模型用于校园室外空间展示。部分尺寸、标高和遮挡区域根据影像估算，不适用于施工、测绘或导航。
 
 地图数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。使用相关数据时请保留署名和许可链接。校方实拍、全景和图样仅用于建模核对，内嵌字体用于场景显示，相关权利归各自权利人。
+
+## 开源协议
+
+本项目原创建模脚本与工程文件采用 [GNU Affero General Public License v3.0（AGPL-3.0）](../LICENSE) 开源协议，版权所有（Copyright）与作者署名：宋博睿（Copyright © 2026 宋博睿）。
+
+第三方内容仍遵循其原有权利与许可：地图数据 © OpenStreetMap contributors 按 ODbL 1.0 提供；校方实拍、全景、图样及其他参考材料仅用于建模核对，内嵌字体用于场景显示，相关权利归各自权利人。
