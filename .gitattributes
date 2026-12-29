@@ -1,0 +1,6 @@
+# 保留 V3 交付清单内各文件的原始字节和换行格式。
+东湖校区_实景精修版_V3/** -text
+*.webp binary
+.github/*.md text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf

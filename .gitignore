@@ -1,0 +1,50 @@
+# 本地 Python 依赖、缓存和个人配置
+.deps/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+*.log
+Thumbs.db
+.DS_Store
+
+# Blender 存档及完整交付包由 GitHub Releases 分发
+*.blend
+*.blend[0-9]*
+*.blend@
+*.zip
+*.zip.sha256
+
+# 根目录为原版工程，第二版单独存放。两版均保留在本机。
+/README.md
+/requirements.txt
+/assets/
+/blender/
+/data/
+/references/
+/renders/
+/reports/
+/scripts/
+/东湖校区_实景精修版/
+
+# V3 成图和校验清单随交付包分发，复测副本和日志保留在本机
+/东湖校区_实景精修版_V3/blender/
+/东湖校区_实景精修版_V3/renders/
+/东湖校区_实景精修版_V3/reports/
+/东湖校区_实景精修版_V3/文件校验.sha256
+
+# 参考资料保留来源索引，图册保留前端代码和五张预览
+/东湖校区_实景精修版_V3/references/*
+!/东湖校区_实景精修版_V3/references/*.json
+/东湖校区_实景精修版_V3/assets/*
+!/东湖校区_实景精修版_V3/assets/*.css
+!/东湖校区_实景精修版_V3/assets/*.js
+!/东湖校区_实景精修版_V3/assets/views/
+/东湖校区_实景精修版_V3/assets/views/*
+!/东湖校区_实景精修版_V3/assets/views/0[12378].webp
+
+# V3 使用说明指向完整交付包中的文件，仓库首页见 .github/README.md
+/东湖校区_实景精修版_V3/README.md
