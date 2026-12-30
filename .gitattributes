@@ -1,6 +1,10 @@
-# 保留 V3 交付清单内各文件的原始字节和换行格式。
-东湖校区_实景精修版_V3/** -text
+# 保留当前工程交付清单内各文件的原始字节和换行格式。
+HNBEMC-*/** -text
+# Windows 生成的数据文件保留 CRLF。
+HNBEMC-*/data/*.json whitespace=cr-at-eol
+HNBEMC-*/assets/atlas-data.js whitespace=cr-at-eol
 *.webp binary
 .github/*.md text eol=lf
+tests/*.py text eol=lf
 .gitignore text eol=lf
 .gitattributes text eol=lf

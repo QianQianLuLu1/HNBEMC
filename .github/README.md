@@ -4,38 +4,38 @@
 
 [下载完整工程（ZIP，约 836 MiB）](https://github.com/QianQianLuLu1/HNBEMC/releases/download/1.0.0/HNBEMC-1.0.0.zip)　·　[SHA-256 校验文件](https://github.com/QianQianLuLu1/HNBEMC/releases/download/1.0.0/HNBEMC-1.0.0.zip.sha256)　·　[1.0.0 发布说明](https://github.com/QianQianLuLu1/HNBEMC/releases/tag/1.0.0)
 
-![东湖校区鸟瞰](../东湖校区_实景精修版_V3/assets/views/01.webp)
+![东湖校区鸟瞰](../HNBEMC-1.0.0/assets/views/01.webp)
 
 本项目用 Blender 还原东湖校区的室外空间，从东门广场、图书馆和教学楼群延伸到田径场、生活区与东湖岸线。
 
-**发布包 1.0.0** 收录了**实景精修版 V3** 的三套可编辑工程、13 张 4K 效果图、校园总平面、离线对照图册和验收记录。浏览图册、编辑模型或完整复建时，请下载并解压上方的 `HNBEMC-1.0.0.zip`。
+**发布包 1.0.0** 收录三套可编辑工程、13 张 4K 效果图、校园总平面、离线对照图册和验收记录。浏览图册、编辑模型或完整复建时，请下载并解压上方的 `HNBEMC-1.0.0.zip`。
 
-**Git 仓库** 收录 V3 的[建模脚本](../东湖校区_实景精修版_V3/scripts/)、[地理数据](../东湖校区_实景精修版_V3/data/)、[参考资料索引](../东湖校区_实景精修版_V3/references/index.json)、图册源码和五张预览图。原版 V1 和实景精修版 V2 的完整工程仅保留在本地。V3 发布包已包含图册所需的 V2 对照图和机位数据。
+**Git 仓库** 在 `HNBEMC-1.0.0/` 下提供[建模脚本](../HNBEMC-1.0.0/scripts/)、[地理数据](../HNBEMC-1.0.0/data/)、[参考资料索引](../HNBEMC-1.0.0/references/index.json)、图册源码和五张预览图。原版和对照版是本地保留的两套历史工程。发布包已包含图册所需的对照图和机位数据。
 
 ## 浏览与编辑
 
-在解压后的 `东湖校区_实景精修版_V3` 目录中，以下两项操作都无需另装 Python 依赖。
+进入解压后含有 `成果对照.html` 的工程目录。以下两项操作都无需另装 Python 依赖。
 
-1. **查看图册**　双击 `成果对照.html`，可离线查看 60 组实拍与模型对照，拖动滑块可比较 V2 和 V3 的 13 组同机位画面。
-2. **编辑场景**　用 Blender 5.3 打开 `blender/东湖校区_实景精修版_V3.blend`。若只需查看建筑布局，可先打开同目录下的 `01_校园白模.blend` 或 `02_建筑精修.blend`。
+1. **查看图册**　双击 `成果对照.html`，可离线查看 60 组实拍与模型对照，拖动滑块可比较对照版和 1.0.0 的 13 组同机位画面。
+2. **编辑场景**　用 Blender 5.3 打开 `blender/` 目录中的工程。`01_校园白模.blend` 和 `02_建筑精修.blend` 适合快速查看建筑布局，另一份 `.blend` 是完整场景。
 
 ## 校园近景
 
 | 东门广场 | 图书馆 |
 | --- | --- |
-| ![东门广场](../东湖校区_实景精修版_V3/assets/views/02.webp) | ![图书馆](../东湖校区_实景精修版_V3/assets/views/03.webp) |
+| ![东门广场](../HNBEMC-1.0.0/assets/views/02.webp) | ![图书馆](../HNBEMC-1.0.0/assets/views/03.webp) |
 | **田径场与生活区** | **东湖滨水** |
-| ![田径场与生活区](../东湖校区_实景精修版_V3/assets/views/07.webp) | ![东湖滨水](../东湖校区_实景精修版_V3/assets/views/08.webp) |
+| ![田径场与生活区](../HNBEMC-1.0.0/assets/views/07.webp) | ![东湖滨水](../HNBEMC-1.0.0/assets/views/08.webp) |
 
 ## 校验与复建
 
-在解压后的 `东湖校区_实景精修版_V3` 目录中打开 PowerShell。修改文件前，用 Python 3.12 按包内的 `文件校验.sha256` 核对文件。此步骤只用 Python 标准库。
+在解压后的工程目录中打开 PowerShell。修改文件前，用 Python 3.12 按包内的 `文件校验.sha256` 核对文件。此步骤只用 Python 标准库。
 
 ```powershell
 python -B -X utf8 scripts/package_release.py --verify
 ```
 
-如需复建，准备好中文字体（黑体、楷体），将下面的 Blender 路径改为实际安装位置。示例先安装[脚本依赖](../东湖校区_实景精修版_V3/requirements.txt)，检查随包工程并预览两个镜头，最后重建完整场景。
+如需复建，准备好中文字体（黑体、楷体），将下面的 Blender 路径改为实际安装位置。示例先安装[脚本依赖](../HNBEMC-1.0.0/requirements.txt)，检查随包工程并预览两个镜头，最后重建完整场景。
 
 ```powershell
 $env:BLENDER_EXE = "D:\Blender\blender.exe"
@@ -46,8 +46,14 @@ python -B -X utf8 scripts/rebuild.py final
 ```
 
 - `final` 在 `blender/` 下已有同名工程时另存带时间戳的版本。加 `--overwrite` 会替换标准存档。
-- `check`、`preview` 和 `render` 默认读取 `blender/东湖校区_实景精修版_V3.blend`。要使用新版本，请加 `--file` 并指定新存档路径。
+- `check`、`preview` 和 `render` 默认读取随包的完整场景。要切换存档，请用 `--file` 指定路径。
 - 检查与复建会更新 `reports/` 中的报告。示例预览写入 `reports/试调/`，正式渲染默认写入 `renders/`。同名图片会被覆盖，修改后原始校验值可能失效。完整流程见包内 `README.md`。
+
+## 版本与文件名
+
+项目采用 `主版本号.次版本号.修订号`，Git 标签直接使用版本号。当前版本为 `1.0.0`，由 [project_version.py](../HNBEMC-1.0.0/scripts/project_version.py) 中的 `VERSION` 定义。例如，从当前版本升级时，修复问题可用 `1.0.1`，新增兼容功能可用 `1.1.0`，引入不兼容变更可用 `2.0.0`。
+
+当前源码目录和新打包的工程目录均为 `HNBEMC-1.0.0/`，完整场景为 `blender/HNBEMC-1.0.0.blend`。上方发布链接保留了首次发布时的压缩包和校验文件。该包内部的目录和存档沿用当时的文件名，请按包内说明使用。
 
 ## 使用范围与许可
 
