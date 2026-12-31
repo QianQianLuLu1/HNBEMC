@@ -1,0 +1,172 @@
+/* Revision inspector. The atlas mast, type and tokens are shared with
+   the photo and map workspaces. Images are reprojected only in Blender. */
+#revision {--screen:#152b27;--a:#ffbf73;--b:#68f4dc}
+.revGrid {display:grid;grid-template-columns:minmax(0,1fr) clamp(296px,24vw,350px);gap:clamp(22px,2.2vw,36px);align-items:start}
+.revView,.revInfo {min-width:0}
+#revFrame {background:var(--screen);display:grid;place-items:center;overflow:hidden;position:relative;height:clamp(428px,calc(100dvh - 307px),780px);border-radius:4px}
+#revSheet {isolation:isolate;position:relative;overflow:hidden;touch-action:pan-y;user-select:none;--cut:43%;cursor:zoom-in}
+#revSheet:focus-visible {outline-offset:-4px}
+#revCanvas,#revCanvas img {position:absolute;inset:0;pointer-events:none;max-width:none;max-height:none}
+#revCanvas img {width:100%;height:100%;object-fit:fill}
+#revLeft {clip-path:inset(0 var(--right) 0 0)}
+.revCut {position:absolute;inset:0 auto 0 calc(var(--cut) - 1px);width:2px;background:white;box-shadow:0 0 6px #0006;pointer-events:none}
+.revCut i {position:absolute;display:grid;place-items:center;width:42px;height:42px;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;background:white;box-shadow:0 1px 9px #0004}
+.revCut svg {width:25px!important;height:25px!important}
+#revSplit {width:48px;opacity:0;height:100%;position:absolute;left:clamp(0%,calc(var(--cut) - 24px),calc(100% - 48px));top:0;margin:0;cursor:ew-resize;touch-action:none}
+#revSheet:has(#revSplit:focus-visible) i {outline:4px solid #ea9650}
+.revTag {position:absolute;background:#0b302ce3;color:#fff;border-radius:3px;padding:6px 12px;font-size:13px;pointer-events:none;top:14px;letter-spacing:.035em}
+#leftTag {left:14px} #rightTag {right:14px}
+#revSheet[data-zoom="yes"] {touch-action:none;cursor:grab}
+#revSheet[data-zoom="yes"]:active {cursor:grabbing}
+#revSheet[data-solo="yes"] :is(.revCut,#revSplit,#revLeft,#leftTag){display:none}
+.revMark {position:absolute;transform:translate(-50%,-50%);width:18px;height:18px;filter:drop-shadow(0 1px 1px black) drop-shadow(0 -1px 1px #0009)}
+#revActual {border-radius:50%;width:22px;height:22px;border:2px solid white}
+#revBefore {width:12px;height:12px;transform:translate(-50%,-50%) rotate(45deg);border:2px solid var(--a)}
+#revAfter::before,#revAfter::after {content:"";position:absolute;background:var(--b);inset:calc(50% - 1.5px) 0;width:100%;height:3px}
+#revAfter::after {transform:rotate(90deg)}
+#revCorner {width:17px;height:17px;border:2px dashed #ff9acb}
+#revProbe {border-radius:50%;width:13px;height:13px;border:2px solid #69ffe4;box-shadow:0 0 0 1px #132c26}
+.probeCells {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-block:10px}
+.probeCells button {display:grid;place-items:center;min-width:0;min-height:30px;padding:0;border-radius:3px;color:#fff;background:#5c6473;font:13px var(--number)}
+.probeCells [data-group="0"] {background:#286559}
+.probeCells [data-group="1"] {background:#975029}
+.probeCells [data-group="2"] {background:#406d8b}
+.probeCells [data-group="3"] {background:#826735}
+.probeCells [data-group="4"] {background:#785276}
+.probeCells button:is(:hover,[aria-pressed="true"]) {box-shadow:inset 0 0 0 2px #0e2b24,inset 0 0 0 4px #83ffe2}
+.probeCells button:focus-visible {outline:2px solid #d77d3a;outline-offset:1px}
+.probePair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-block:12px}
+.probePair .revMask {aspect-ratio:4/3}
+.probePin {position:absolute;transform:translate(-50%,-50%);width:10px;height:10px;border-radius:50%;border:2px solid #69ffe4;box-shadow:0 0 0 1px #132c26;pointer-events:none}
+.probeReport {display:grid;gap:2px;background:#edf4ef;border-left:3px solid #286559;color:#15382f;font-size:13px;overflow-wrap:anywhere;padding:8px 10px;font-variant-numeric:tabular-nums}
+.faceProbe a {font-size:13px;color:#1d624f;text-decoration:underline;text-underline-offset:3px}
+#revResult .revTrace {border-top:1px solid var(--line,#cbd8d1);padding-top:8px;margin:11px 0 0;color:var(--soft);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.revTrace summary {color:#1d624f;cursor:pointer;font-weight:600}
+.revTrace p {margin:6px 0}
+.revTrace .revFlag {color:#964023}
+#revResult .revAlternative {background:#f8efed;border-inline-start:3px solid #bd6887;padding:8px 10px;color:#613b4e;line-height:1.65;font-size:13px;margin:10px 0 0;overflow-wrap:anywhere}
+#revPatch {position:absolute;border:2px solid white;box-shadow:0 0 0 1px #133a30,0 0 0 99999px #051c1644}
+.revBar,.revTools,.revZoom,.revLinks,.revFiles,.revBar a,.revLinks a,.revBar button,.revZoom button {display:flex;align-items:center}
+.revTools,.revBar {justify-content:space-between;gap:12px}
+.revBar output {margin-left:auto;color:var(--soft);font:14px var(--number)}
+.revBar button,.revZoom button {justify-content:center;min-width:44px;min-height:44px;border:1px solid #b7c9c0;border-radius:4px}
+.revBar button:hover,.revZoom button:hover {background:var(--light)}
+#revision button,#revision a {transition:background-color .16s,transform .16s,color .16s}
+#revision button:enabled:hover {transform:translateY(-1px)}
+#revision button:enabled:active {transform:translateY(1px)}
+#revision button:disabled {opacity:.35;cursor:default}
+#revision .outline[aria-pressed="true"] {color:white;background:var(--forest)}
+#revision .segmented,#revision .outline,#revision select {height:44px}
+.revTools {margin-top:12px;flex-wrap:wrap}
+.revZoom {gap:4px;font:15px var(--number)}
+.revZoom button {font-size:20px}
+#revFactor {min-width:50px;text-align:center}
+#revReset {font:14px "Microsoft YaHei",sans-serif;padding:0 12px;margin-left:5px}
+.revLinks {gap:20px}
+.revLinks a,.revFiles a,.revBar a {font-size:14px;min-height:44px;gap:4px}
+.revLinks a:hover,.revFiles a:hover,.revBar a:hover,#revPeer:hover,.revIssue:hover {color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+#revision a svg {width:15px;height:15px}
+.revInfo select {width:100%;margin:12px 0;background:#fff;padding:0 8px;font-size:14px;text-overflow:ellipsis}
+#revNote,#revObservations {font-size:14px;line-height:1.78}
+#revNote {color:#405d54;padding-top:1px}
+#revObservations {border-top:1px solid var(--line);margin-top:19px;padding-top:16px;color:var(--soft)}
+#revPeer {min-height:44px;font-size:14px;margin-top:2px;color:var(--forest)}
+#revMarks {margin-top:18px}
+#revSwitch {display:flex}
+#revSwitch button {padding:0 4px;flex:1;white-space:nowrap}
+#revCells {margin:14px 0 16px}
+.revHeatLegend,.revHeatTicks,.revHeatNav {display:flex;justify-content:space-between}
+.revHeatLegend {font-size:13px;font-weight:600}
+.revHeatLegend span:last-child {color:#a23e25}
+.revHeatTicks {font:12px var(--number);color:#485f55}
+.revHeatTicks span {width:26px;text-align:center}
+.revHeatScale {height:6px;margin:5px 12px;border-radius:3px;background:linear-gradient(to right,#106b60,#f4f1e8 50%,#ba4424)}
+#revHeat {display:block;margin:10px auto 7px;cursor:crosshair;width:min(100%,var(--heat-limit,225px));height:auto;touch-action:manipulation;outline-offset:3px;box-shadow:0 0 0 1px #21443738}
+.revHeatNav {gap:8px}
+.revHeatNav button {font-size:13px;min-height:42px;color:var(--forest);border-bottom:1px solid var(--line);flex:auto}
+.revHeatNav button:hover {background:var(--light)}
+#revision:has(#revCells:not([hidden])) .revView {position:sticky;top:16px}
+@media (max-width:960px),(max-height:560px){#revision:has(#revCells:not([hidden])) .revView {position:static}}
+.revSamples {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.revSample {font:12px var(--number);color:var(--soft);text-align:center}
+.revMask {position:relative;overflow:hidden;margin-bottom:4px;background:var(--light)}
+.revMask img {max-width:none;max-height:none;position:absolute;display:block}
+#revFrameIssues .revRead {margin:0 0 14px}
+.revMeasure {display:grid;grid-template-columns:1fr 1fr;gap:12px;border-bottom:1px solid var(--line);padding:2px 0 14px;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.revMeasure strong,.revMetric strong {display:block;font-size:clamp(22px,1.72vw,27px);font-weight:600;line-height:1.2;letter-spacing:-.024em}
+.revMeasure small,.revMetric small {color:var(--soft);font-size:13px;display:block;margin-bottom:8px}
+.revMeasure .revWorse strong,.revIssue code {color:var(--accent)}
+.revRead {font-size:13px;line-height:1.65;color:var(--soft);overflow-wrap:anywhere}
+.revRead+.revRead {margin-top:6px}
+.revDots {display:flex;gap:11px;flex-wrap:wrap;font-size:12px;margin-top:7px}
+.revDots i {font:700 17px var(--number);margin-right:4px}
+.revTints {display:flex;gap:12px;margin:13px 0;justify-content:space-between}
+.revTints span {font:12px var(--number);line-height:1.5;flex:1}
+.revTints i {display:block;height:24px;border-radius:2px;box-shadow:inset 0 0 0 1px #0002;margin-bottom:5px}
+.revAudit {padding-top:19px;border-top:1px solid #a3b6ab;margin-top:24px}
+#revTotals {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:15px 0}
+.revMetric+.revMetric {border-left:1px solid var(--line);padding-left:clamp(14px,2vw,34px)}
+.revMetric strong {font-size:clamp(18px,1.62vw,26px)}
+.revMetric span {display:block;font-size:13px;margin-top:7px;color:var(--soft)}
+#revTerms {font-size:14px;line-height:1.8;color:var(--soft);margin-top:22px}
+.revFiles {gap:0 24px;flex-wrap:wrap;margin:6px 0 15px}
+.revFiles a {display:grid;place-items:center;font-weight:600}
+#revIssues,#revFrameIssues {border-top:1px solid var(--line)}
+#revIssues summary,#revFrameIssues summary {cursor:pointer;padding:16px 0;font-weight:600}
+.revIssue {display:flex;align-items:center;gap:12px;justify-content:space-between;border-top:1px solid var(--line);padding:10px 4px;min-height:46px;font-size:14px}
+.revIssue code {white-space:nowrap;font-size:13px}
+@media (max-width:1130px) {
+ .mast .brand img {width:210px}.mast nav {gap:15px}
+ #revMode button {padding:0 12px}
+ .revGrid {grid-template-columns:minmax(0,1fr) 278px;gap:21px}
+ .revTools {gap:6px}.revLinks {gap:14px}
+ #revFrame {height:clamp(390px,calc(100dvh - 300px),610px)}
+}
+@media(max-width:960px) {
+ .revGrid {grid-template-columns:minmax(0,1fr);gap:15px}
+ #revFrame {height:clamp(349px,57vw,540px)}
+ .revInfo {display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;align-items:start;border-top:1px solid var(--line);padding-top:16px}
+ .revInfo .revBar,.revInfo #revSelect,.revInfo #revNote {grid-column:1}
+ .revInfo #revMarks {grid-column:2;grid-row:1/span 4;margin-top:0}
+ .revInfo #revSelect {margin:0}
+ #revObservations {margin:0;grid-column:1}
+ .revInfo #revPeer {grid-column:1}
+ #revision .heading {flex-wrap:wrap}
+ #revTotals {grid-template-columns:repeat(2,1fr);gap:18px}
+ .revMetric:nth-child(odd){border:none;padding-left:0}
+}
+@media(max-width:730px) {
+ .mast nav {gap:0}
+ .mast nav a {min-height:44px;font-size:clamp(12px,3.1vw,13px)}
+ .revInfo {display:block}.revInfo #revSelect {margin:12px 0}
+ #revObservations,#revMarks,.revInfo #revMarks {margin-top:16px}
+ #revFrame {height:clamp(220px,69vw,393px)}
+ #revision .heading {gap:14px;margin-bottom:13px}
+ #revision .heading .controls {justify-content:flex-start;gap:8px}
+ #revision .heading button,#revMode button {font-size:13px;padding:0 8px}
+ .revTools {margin-top:8px;gap:4px}
+ .revLinks a {font-size:13px}.revLinks {gap:10px}
+ .revIssue {align-items:flex-start;flex-direction:column;gap:4px}
+ .revTag {font-size:12px;padding:5px 9px;top:8px}
+ #leftTag {left:8px}#rightTag {right:8px}
+ .revCut i {width:34px;height:34px}
+ #revTotals {gap:18px 10px}
+ .revMetric strong {font-size:16px}
+ .revMetric small,.revMetric span {font-size:12px}
+}
+@media(max-width:595px){
+ .mast nav {display:grid;grid-template-columns:repeat(3,1fr);height:auto}
+ .mast nav a {font-size:14px}
+ .mast nav a::after {height:2px}
+ #revMode {flex:auto}
+ #revMode button {flex:auto;padding:0 3px}
+ #revision .heading button {padding:0 6px;white-space:nowrap}
+ .revZoom {width:100%;justify-content:center}.revLinks {width:100%;justify-content:space-around;border-top:1px solid var(--line)}
+ .revLinks a {font-size:14px}.revTools {gap:7px}
+ #revFrame {height:clamp(226px,77vw,360px)}
+}
+@media(max-width:389px){
+ #revision .heading button {font-size:12px;padding:0 4px}
+ #revTotals {grid-template-columns:1fr}.revMetric+.revMetric {padding:0;border:none}
+}
+@media(prefers-reduced-motion:reduce){#revision *,#revision{animation:none!important;transition:none!important}}

@@ -1,0 +1,90 @@
+/* Supplementary sheets in the existing offline atlas */
+.mast nav {gap:clamp(14px,1.92vw,36px)}
+.plateGrid,.siteSurvey {display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,24vw,381px);gap:clamp(24px,2.6vw,42px);align-items:start}
+.plateGrid>* ,.siteSurvey>* {min-width:0}
+#precinct .controls {gap:8px}
+#plateBoard {aspect-ratio:1.60;position:relative;overflow:hidden;background:#14382f;display:grid;place-items:center;cursor:zoom-in;isolation:isolate;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#plateBoard:focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+#plateBoard.enlarged {touch-action:none;cursor:grab}
+#plateBoard.enlarged:active {cursor:grabbing}
+#plateImage {position:absolute;top:0;left:0;height:100%;object-fit:contain;user-select:none;pointer-events:none}
+#plateTools {position:absolute;bottom:16px;right:16px;display:flex;align-items:center;z-index:2;box-shadow:0 2px 15px #102f2861;background:var(--paper);overflow:hidden;border-radius:4px}
+#plateTools button {min-width:44px;height:42px;font-size:20px}
+#plateTools #plateReset {font-size:13px;padding:0 10px;min-width:66px;border-inline:1px solid var(--line)}
+#plateTools button:not(:disabled):hover,#sheetTabs a:not([aria-current]):hover {background:var(--light)}
+#plateTools button:disabled {color:#9bafa5;cursor:default}
+#plateStrip {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 12px}
+#plateStrip a {display:block;position:relative;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+#plateStrip a img {object-fit:cover;aspect-ratio:1.77;background:#e2e7e4;object-position:center}
+#plateStrip a span {display:block;padding-top:4px}
+#plateStrip a[aria-current] img {outline:3px solid var(--accent);outline-offset:-3px}
+#plateStrip a[aria-current] span,#plateStrip a:hover span {color:var(--accent);font-weight:700}
+.plateLine {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--soft);font-size:13px;line-height:1.6}
+.plateGrid aside .plateLine {padding-bottom:13px}
+.plateGrid aside .plateLine strong {color:var(--ink);font-size:18px}
+#plateBoard+.plateLine,#sheetBar+.plateLine {padding:13px 0;border-bottom:1px solid var(--line)}
+#plateNote {font-size:16px;line-height:1.9;margin:16px 0 12px}
+#plateLink,#fieldRef,.siteSurvey .textlink {width:fit-content}
+#sheetTabs {display:flex;align-items:center;border:1px solid #b4c6bc;border-radius:4px;overflow:hidden}
+#sheetTabs a {padding:12px 18px;font-size:14px;text-align:center}
+#sheetTabs a[aria-current] {background:var(--forest);color:white}
+#sheetViewport {position:relative;overflow:hidden;outline:1px solid var(--line);background:#fffefa;user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:zoom-in}
+#sheetViewport:focus-visible {outline:3px solid var(--accent)}
+#sheetViewport.enlarged {cursor:grab;touch-action:none}
+#sheetViewport.enlarged:active {cursor:grabbing}
+#sheetDiagram {position:relative;transform-origin:0 0}
+#sheetBar,#sheetTools {display:flex;align-items:center;gap:12px}
+#sheetBar {margin-top:14px;justify-content:space-between;color:var(--soft);font-size:13px}
+#sheetTools {gap:0;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+#sheetTools button {width:38px;height:36px;font-size:18px}
+#sheetTools button:disabled {color:#9bafa5}
+#sheetTools button:not(:disabled):hover {background:var(--light)}
+#sheetTools #sheetReset{width:60px;font-size:13px;border-inline:1px solid var(--line)}
+@media(max-width:380px){#sheetBar {font-size:12px;gap:6px}#sheetTools button{width:32px}}
+#sheetViewport.enlarged .picking {cursor:inherit}
+#sheetDiagram.picking {cursor:crosshair}
+#sheetCursor {position:absolute;width:clamp(13px,2.4%,28px);aspect-ratio:1;border:2px solid var(--accent);border-radius:50%;box-shadow:0 0 0 2px white,0 0 0 5px #b84b293b;pointer-events:none;transform:translate(-50%,-50%)}
+.siteSurvey aside {border-top:2px solid var(--ink);padding:18px 0}
+.siteSurvey aside h2 {font-size:22px;font-weight:600;margin-bottom:10px}
+.siteSurvey aside p {font-size:15px;line-height:1.9;margin-bottom:12px;color:#37564a}
+.siteSurvey aside dl {margin:22px 0;font-variant-numeric:tabular-nums}
+.siteSurvey aside dl div {display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line)}
+.siteSurvey dt {font-size:14px;color:var(--soft)}
+.siteSurvey dd {margin:0;color:var(--forest);font-size:17px;font-weight:600}
+#fieldChoice {padding-top:6px}
+#fieldChoice label {font-size:14px;font-weight:600}
+#fieldSelect {width:100%;padding-inline:8px;font-size:14px;background:#fffefa;margin:10px 0 20px;text-overflow:ellipsis}
+#fieldDetail code {font-size:15px;display:block;margin:10px 0 16px;line-height:1.75;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+#fieldDetail h2 {color:var(--accent);font-size:18px}
+#sheetFiles {margin:18px 0}
+#sheetFiles a {display:block;border-bottom:1px solid var(--line);padding:11px 0;font-size:14px;font-weight:600}
+#sheetFiles a:hover,.siteLinks a:hover {text-decoration:underline;text-underline-offset:4px}
+.siteSurvey aside .siteCaution {color:#86402c;font-size:14px;line-height:1.8;margin-top:22px}
+.siteLinks {display:flex;flex-wrap:wrap;gap:18px 25px;padding:23px 0;border-top:1px solid var(--line);margin-top:26px;font-size:14px;font-weight:600}
+@media(min-width:961px) and (max-width:1190px){.mast nav{gap:14px}.mast .brand img{width:202px}.mast .brand span{font-size:15px}}
+@media(max-width:1040px){
+ .plateGrid,.siteSurvey {grid-template-columns:minmax(0,1fr) 268px;gap:24px}
+ .mast nav {gap:12px}
+ #plateStrip a {font-size:12px}
+}
+@media(max-width:960px){
+ .mast nav {width:100%;justify-content:space-between;gap:0}
+ .plateGrid,.siteSurvey {display:block}
+ .plateGrid aside,.siteSurvey aside {margin-top:24px}
+ #plateStrip {grid-template-columns:repeat(4,minmax(0,1fr))}
+ #plateStrip a {font-size:13px}
+ .siteLinks {margin-top:8px}
+}
+@media(max-width:650px){
+ .mast nav {display:grid;height:auto;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .mast nav a {font-size:clamp(12px,3.5vw,14px)}
+ #precinct .heading,#survey .heading {align-items:flex-start;flex-direction:column;gap:14px;margin-bottom:17px}
+ #sheetTabs {width:100%}#sheetTabs a {padding:12px 5px;flex:1}
+ #plateStrip {grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}
+ #plateStrip a {font-size:12px}
+ #plateTools {right:8px;bottom:8px}
+ #plateTools button {height:36px;min-width:36px}
+ #plateNote {font-size:15px}
+ #plateBoard+.plateLine {font-size:12px;gap:6px}
+}
+@media(max-width:380px){#plateStrip {grid-template-columns:repeat(2,minmax(0,1fr))}}

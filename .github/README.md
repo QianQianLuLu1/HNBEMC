@@ -2,9 +2,15 @@
 
 **东湖校区三维实景建模** · 长沙市芙蓉区
 
-[下载完整工程（ZIP，约 836 MiB）](https://github.com/QianQianLuLu1/HNBEMC/releases/download/1.0.0/HNBEMC-1.0.0.zip)　·　[SHA-256 校验文件](https://github.com/QianQianLuLu1/HNBEMC/releases/download/1.0.0/HNBEMC-1.0.0.zip.sha256)　·　[1.0.0 发布说明](https://github.com/QianQianLuLu1/HNBEMC/releases/tag/1.0.0)
+1.1.0 的[本轮工作总结](../HNBEMC-1.1.0/本轮工作总结.md)与[后续开发规划](../HNBEMC-1.1.0/后续开发规划.md)列出了完成范围、内检结果和待实测事项。文内的三维存档、图纸及检查报告随本地完整包提供。
 
-![东湖校区鸟瞰](../HNBEMC-1.0.0/assets/views/01.webp)
+**本地精修版 1.1.0** 更新了东南片区、图书馆、教学区、东西校门、路网、运动场和北弯道题词碑。完整交付包位于 `dist/HNBEMC-1.1.0.zip`，可编辑场景为 `blender/HNBEMC-1.1.0.blend`。解压后打开 `成果对照.html`，可查看相邻两版的 90 组对照、26 张场地详图、规划资料与复测点。分层地图支持检索楼栋、道路、设施、植株、标线与路面部件，查看照片交会、场地断面和模型平距。尚无独立现场检查点，不能认定为测绘验收合格。
+
+[1.1.0 建模脚本](../HNBEMC-1.1.0/scripts/)　·　[场地数据](../HNBEMC-1.1.0/data/)　·　[版本定义](../HNBEMC-1.1.0/scripts/project_version.py)　·　[参考索引](../HNBEMC-1.1.0/references/index.json)
+
+[下载已发布的 1.0.0 工程（ZIP，约 836 MiB）](https://github.com/QianQianLuLu1/HNBEMC/releases/download/1.0.0/HNBEMC-1.0.0.zip)　·　[1.0.0 校验文件](https://github.com/QianQianLuLu1/HNBEMC/releases/download/1.0.0/HNBEMC-1.0.0.zip.sha256)　·　[1.0.0 发布说明](https://github.com/QianQianLuLu1/HNBEMC/releases/tag/1.0.0)
+
+![东湖校区鸟瞰](../HNBEMC-1.1.0/assets/views/01.webp)
 
 本项目用 Blender 还原东湖校区的室外空间，从东门广场、图书馆和教学楼群延伸到田径场、生活区与东湖岸线。
 
@@ -16,16 +22,16 @@
 
 进入解压后含有 `成果对照.html` 的工程目录。以下两项操作都无需另装 Python 依赖。
 
-1. **查看图册**　双击 `成果对照.html`，可离线查看 60 组实拍与模型对照，拖动滑块可比较对照版和 1.0.0 的 13 组同机位画面。
+1. **查看图册**　双击 `成果对照.html`，可离线查看 60 组实拍与模型对照。本地 1.1.0 还可对比 17 个同站补充方向，切换两版模型、原片和特征点。
 2. **编辑场景**　用 Blender 5.3 打开 `blender/` 目录中的工程。`01_校园白模.blend` 和 `02_建筑精修.blend` 适合快速查看建筑布局，另一份 `.blend` 是完整场景。
 
-## 校园近景
+## 1.1.0 校园近景
 
 | 东门广场 | 图书馆 |
 | --- | --- |
-| ![东门广场](../HNBEMC-1.0.0/assets/views/02.webp) | ![图书馆](../HNBEMC-1.0.0/assets/views/03.webp) |
+| ![东门广场](../HNBEMC-1.1.0/assets/views/02.webp) | ![图书馆](../HNBEMC-1.1.0/assets/views/03.webp) |
 | **田径场与生活区** | **东湖滨水** |
-| ![田径场与生活区](../HNBEMC-1.0.0/assets/views/07.webp) | ![东湖滨水](../HNBEMC-1.0.0/assets/views/08.webp) |
+| ![田径场与生活区](../HNBEMC-1.1.0/assets/views/07.webp) | ![东湖滨水](../HNBEMC-1.1.0/assets/views/08.webp) |
 
 ## 校验与复建
 
@@ -35,7 +41,7 @@
 python -B -X utf8 scripts/package_release.py --verify
 ```
 
-如需复建，准备好中文字体（黑体、楷体），将下面的 Blender 路径改为实际安装位置。示例先安装[脚本依赖](../HNBEMC-1.0.0/requirements.txt)，检查随包工程并预览两个镜头，最后重建完整场景。
+如需复建，准备好中文字体（黑体、楷体），将下面的 Blender 路径改为实际安装位置。示例先安装所用版本的[脚本依赖](../HNBEMC-1.1.0/requirements.txt)，检查随包工程并预览两个镜头，最后重建完整场景。
 
 ```powershell
 $env:BLENDER_EXE = "D:\Blender\blender.exe"
@@ -51,9 +57,9 @@ python -B -X utf8 scripts/rebuild.py final
 
 ## 版本与文件名
 
-项目采用 `主版本号.次版本号.修订号`，Git 标签直接使用版本号。当前版本为 `1.0.0`，由 [project_version.py](../HNBEMC-1.0.0/scripts/project_version.py) 中的 `VERSION` 定义。例如，从当前版本升级时，修复问题可用 `1.0.1`，新增兼容功能可用 `1.1.0`，引入不兼容变更可用 `2.0.0`。
+项目采用 `主版本号.次版本号.修订号`。本地精修版与[已发布版](../HNBEMC-1.0.0/scripts/project_version.py)分别在各自的 `scripts/project_version.py` 中定义版本。请使用所选版本自带的打包和校验脚本。
 
-当前源码目录和新打包的工程目录均为 `HNBEMC-1.0.0/`，完整场景为 `blender/HNBEMC-1.0.0.blend`。上方发布链接保留了首次发布时的压缩包和校验文件。该包内部的目录和存档沿用当时的文件名，请按包内说明使用。
+历史版源码在 `HNBEMC-1.0.0/`，对应标准存档名为 `blender/HNBEMC-1.0.0.blend`。上方发布链接保留了首次发布时的压缩包和校验文件。该包内部的目录和存档沿用当时的文件名，请按包内说明使用。
 
 ## 使用范围与许可
 

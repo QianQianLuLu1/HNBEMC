@@ -1,0 +1,50 @@
+{
+  "references/campus_photos/stand_bays.png": {
+    "url": "https://dfs.hnbemc.edu.cn//wordimp/kz7/channel/622/73306/image3.png",
+    "ref": "https://cl.hnbemc.edu.cn/channel/622/2026/1210/detail-73306.html",
+    "内容": "西看台三跨膜顶、1 栋山墙和坡屋面，照片左侧可见农业银行标牌。",
+    "活动时段": "2026-11-19/20"
+  },
+  "references/campus_photos/stand_front.jpeg": {
+    "url": "https://dfs.hnbemc.edu.cn//wordimp/9fx/channel/16/73013/image2.jpeg",
+    "ref": "https://www.hnbemc.edu.cn/channel/16/2026/1120/detail-73013.html",
+    "内容": "西看台中央通道、两侧高窗、仿砖饰面与钢栏。背景为运动会临时展板。",
+    "活动时段": "2026-11-19"
+  },
+  "references/campus_photos/track_south.jpeg": {
+    "url": "https://dfs.hnbemc.edu.cn//wordimp/9fx/channel/16/73013/image6.jpeg",
+    "ref": "https://www.hnbemc.edu.cn/channel/16/2026/1120/detail-73013.html",
+    "内容": "从东直道看南端围墙、蓝色屋面及设备房，八道弧线与黄色交接区线。",
+    "活动时段": "2026-11-19"
+  },
+  "references/campus_photos/track_rail.jpeg": {
+    "url": "https://dfs.hnbemc.edu.cn//wordimp/9fx/channel/16/73013/image5.jpeg",
+    "ref": "https://www.hnbemc.edu.cn/channel/16/2026/1120/detail-73013.html",
+    "内容": "西侧护栏、灯杆、涂装与修剪树形。",
+    "活动时段": "2026-11-19"
+  },
+  "references/campus_photos/avenue_autumn.jpg": {
+    "url": "https://dfs.hnbemc.edu.cn//2026/11/25/20261125152146576j3nnrp.jpg",
+    "ref": "https://ty.hnbemc.edu.cn/channel/862/2026/1125/detail-73065.html",
+    "内容": "林荫道树冠通透度及铺装用色。蓝色拱门为临时布置。",
+    "活动时段": "2026-11-19/20"
+  },
+  "references/campus_photos/library_lawn.jpeg": {
+    "url": "https://dfs.hnbemc.edu.cn//wordimp/4my/channel/16/72185/image2.jpeg",
+    "ref": "https://www.hnbemc.edu.cn/channel/16/2026/0916/detail-72185.html",
+    "内容": "西侧图书馆举架、冠幅与灯杆、疏林草坪。",
+    "活动时段": "2026-09"
+  },
+  "references/campus_photos/library_entry.jpeg": {
+    "url": "https://dfs.hnbemc.edu.cn//wordimp/4my/channel/16/72185/image6.jpeg",
+    "ref": "https://www.hnbemc.edu.cn/channel/16/2026/0916/detail-72185.html",
+    "内容": "图书馆入口浅色砖缝与门厅玻璃。",
+    "活动时段": "2026-09"
+  },
+  "references/campus_photos/zhixin_lawn.jpeg": {
+    "url": "https://dfs.hnbemc.edu.cn//wordimp/yht/channel/651/73067/image5.jpeg",
+    "ref": "https://cl.hnbemc.edu.cn/channel/651/2026/1125/detail-73067.html",
+    "内容": "知新楼南立面与草坪侧树冠。",
+    "活动时段": "2026-11-19/20"
+  }
+}

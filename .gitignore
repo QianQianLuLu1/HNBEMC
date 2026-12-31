@@ -37,6 +37,8 @@ Thumbs.db
 /HNBEMC-*/renders/
 /HNBEMC-*/reports/
 /HNBEMC-*/文件校验.sha256
+# 图册试验页仅供本机调试，正式入口为成果对照.html
+/HNBEMC-1.1.0/pilot.html
 
 # 参考资料保留来源索引，图册保留前端代码和五张预览
 /HNBEMC-*/references/*
