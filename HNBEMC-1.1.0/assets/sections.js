@@ -3,6 +3,7 @@
 // triangles, including narrow curbs. No fixed grid or smoothing is applied.
 window.campusSections=function(data,ui){
  const {$,node,action,link,redraw,fit,bounds,area,go,drawNew}=ui;
+ const motion=window.campusMotion||{};
  const palette={land:'#87886a',rise:'#288157',asphalt:'#465568',roadedge:'#bb7130',walk:'#578eb2',
    avenue:'#476d90',east:'#b85846',pondwalk:'#458989',apron:'#b45239',link:'#c37837'};
  const layer=key=>data.labels[key];
@@ -193,7 +194,9 @@ window.campusSections=function(data,ui){
    for(const k of new Set(runs.map(t=>t[0]))){
      const tag=node('span',layer(k));tag.style.setProperty('--paint',palette[k]);key.append(tag);
    }
-   populate();focus();
+   populate();
+   motion.animate?.(box,[{opacity:0,transform:'translate3d(0,8px,0)'},{opacity:1,transform:'none'}],{duration:260});
+   focus();
    let s=.5;
    if(rec.peak!=null){
      const peak=runs.find(r=>r[0]==='rise'&&Math.abs(r[4]-rec.peak)<1e-7);
@@ -209,8 +212,9 @@ window.campusSections=function(data,ui){
  selector.onchange=()=>{go(selector.value);selector.focus({preventScroll:true});};
  slider.oninput=()=>sample(+slider.value/100000);
  new ResizeObserver(graph).observe(plot);
- plot.onpointerdown=e=>{plot.setPointerCapture(e.pointerId);inspect(e);};
+ plot.onpointerdown=e=>{plot.setPointerCapture(e.pointerId);plot.dataset.motionDragging='true';inspect(e);};
  function inspect(e){const b=plot.getBoundingClientRect();sample((e.clientX-b.x-48)/(b.width-75));}
  plot.onpointermove=e=>{if(e.pointerType==='mouse'||plot.hasPointerCapture(e.pointerId))inspect(e);};
+ plot.onpointerup=plot.onpointercancel=plot.onlostpointercapture=()=>{delete plot.dataset.motionDragging;};
  return {show,focus,reset,cut,get current(){return current;}};
 };

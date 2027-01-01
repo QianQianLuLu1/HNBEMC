@@ -1,6 +1,7 @@
 'use strict';
 window.campusSite=function(data,jump){
  const $=id=>document.getElementById(id);
+ const motion=window.campusMotion||{};
  const tag=(name,txt='')=>{const n=document.createElement(name);n.textContent=txt;return n;};
  const set=(node,active)=>active?node.setAttribute('aria-current','true'):node.removeAttribute('aria-current');
  const target=(node,ref)=>{
@@ -49,12 +50,13 @@ window.campusSite=function(data,jump){
  board.addEventListener('pointerdown',e=>{
    if(s===1||!e.isPrimary||e.button!==0||e.target.closest('button'))return;
    e.preventDefault();board.setPointerCapture(e.pointerId);drag=[e.clientX-x,e.clientY-y];
+   board.dataset.motionDragging='true';
  });
  board.addEventListener('pointermove',e=>{
    if(!drag||!board.hasPointerCapture(e.pointerId))return;
    x=e.clientX-drag[0];y=e.clientY-drag[1];zoom(s);
  });
- board.addEventListener('lostpointercapture',()=>{drag=null;});
+ board.addEventListener('lostpointercapture',()=>{drag=null;delete board.dataset.motionDragging;});
  document.addEventListener('keydown',e=>{
    if($('precinct').hidden||e.ctrlKey||e.altKey||e.metaKey)return;
    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();act(e.key==='ArrowLeft'?-1:1);}
@@ -71,9 +73,14 @@ window.campusSite=function(data,jump){
    $('plateTitle').textContent=r.name;
    $('plateNote').textContent=r.note;
    $('plateFormat').textContent=r.px.join(' × ')+' px　/　'+(r.lens?'透视':'正投影');
-   img.alt=r.name+'，工程渲染';img.src=r.file;
+   const alt=r.name+'，工程渲染';img.alt=alt;
+   if(motion.swapImage)motion.swapImage(img,r.file,{alt,busyTarget:board,loadingLabel:'正在读取场地详图…'});
+   else img.src=r.file;
    $('plateFull').href=r.file;target($('plateLink'),r.ref);
    plateAnchors.forEach((a,i)=>set(a,i===cur));
+   if(motion.prefetch&&plates.length>1){
+    motion.prefetch([plates[(cur+1)%plates.length].file,plates[(cur+plates.length-1)%plates.length].file]);
+   }
    drag=null;zoom(1);
  }
  const [inside,rms,north,south,warning,total]=data.plan;
@@ -138,6 +145,7 @@ window.campusSite=function(data,jump){
    shifted=false;
    if(mag===1)return;
    diagram.setPointerCapture(e.pointerId);grab=[e.clientX,e.clientY,left,up];
+   view.dataset.motionDragging='true';
  });
  view.addEventListener('pointermove',e=>{
    if(!grab||!diagram.hasPointerCapture(e.pointerId))return;
@@ -145,7 +153,7 @@ window.campusSite=function(data,jump){
    if(Math.hypot(dx,dy)>3)shifted=true;
    if(shifted){left=grab[2]+dx;up=grab[3]+dy;position();}
  });
- view.addEventListener('lostpointercapture',()=>{grab=null;});
+ view.addEventListener('lostpointercapture',()=>{grab=null;delete view.dataset.motionDragging;});
  new ResizeObserver(()=>{position();if(view.clientWidth&&last==='field')aim(points[point]);}).observe(view);
  for(const p of points)select.add(new Option(p.id+'　'+p.name+' · '+p.part,p.id));
  function choose(id){
@@ -179,7 +187,8 @@ window.campusSite=function(data,jump){
    const file='reports/'+q.name+'.svg';
    if($('sheetImage').getAttribute('src')!==file){
      view.style.aspectRatio={plan:'1710 / 1320',surface:'1740 / 1190',field:'1770 / 1460'}[last];
-     $('sheetImage').src=file;
+     if(motion.swapImage)motion.swapImage($('sheetImage'),file,{alt:q.name,busyTarget:view,loadingLabel:'正在读取复核图纸…'});
+     else $('sheetImage').src=file;
      magnify(1);
    }
    $('sheetImage').alt=q.name;$('sheetVector').href=file;

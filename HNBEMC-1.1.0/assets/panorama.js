@@ -30,6 +30,7 @@ window.campusPanorama = (groups,photos,start,dialog,container) => {
    </div>
    <p class="panHint">左右拖动画面转向，拖动中线对照。点击下方方向名可查看对应照片和读数。<span>各面曝光、植被和拍摄年代可能不同。</span></p>`;
  const $=s=>pane.querySelector(s),all=s=>Array.from(pane.querySelectorAll(s));
+ const motion=window.campusMotion||{};
  const release=window.CAMPUS.version;
  all('[data-release]').forEach(node=>node.textContent=release);
  const field=$('#panField'),select=$('#panPlace'),share=$('#panShare');
@@ -105,6 +106,7 @@ window.campusPanorama = (groups,photos,start,dialog,container) => {
    const id=++serial,loaded=[];
    loadedStation=null;delete field.dataset.ready;
    hint.hidden=false;hint.textContent='正在读取四个方向…';
+   motion.busy?.(field,true,'正在读取四个方向…');
    faces.forEach((cube,n)=>{
      cube.replaceChildren();
      row.faces.forEach((face,i)=>{
@@ -116,9 +118,9 @@ window.campusPanorama = (groups,photos,start,dialog,container) => {
      });
    });
    Promise.all(loaded).then(()=>{
-     if(id!==serial)return;
-     loadedStation=row;renderAngle();
-   },()=>{if(id===serial)hint.textContent='无法读取照片，请完整解压工程后再打开。'});
+     if(id!==serial){motion.busy?.(field,false);return;}
+     loadedStation=row;renderAngle();motion.busy?.(field,false);
+   },()=>{if(id===serial){hint.textContent='无法读取照片，请完整解压工程后再打开。';motion.busy?.(field,false);}else motion.busy?.(field,false);});
    reset();
  };
  for(const row of groups)select.add(new Option(row.title,String(row.station)));
@@ -136,6 +138,7 @@ window.campusPanorama = (groups,photos,start,dialog,container) => {
    drag={x:e.clientX,y:e.clientY,uid:e.pointerId,angle,shift,cut:!!e.target.closest('.panDivider')};
    field.setPointerCapture(e.pointerId);
    field.classList.toggle('panDragging',!drag.cut);
+   field.dataset.motionDragging='true';
  };
  field.onpointermove=e=>{
    if(!drag||drag.uid!==e.pointerId)return;
@@ -145,7 +148,7 @@ window.campusPanorama = (groups,photos,start,dialog,container) => {
    shift=drag.shift+(e.clientY-drag.y)*57.29578/focal;
    renderAngle();
  };
- field.onlostpointercapture=()=>{drag=null;field.classList.remove('panDragging')};
+ field.onlostpointercapture=()=>{drag=null;field.classList.remove('panDragging');delete field.dataset.motionDragging};
  field.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?-.125:.125)},{passive:false});
  pane.onkeydown=e=>{
    if(e.altKey||e.metaKey||e.ctrlKey||e.target.matches('select,input'))return;
@@ -154,7 +157,9 @@ window.campusPanorama = (groups,photos,start,dialog,container) => {
    if(Object.hasOwn(actions,e.key)){e.preventDefault();actions[e.key]();renderAngle()}
  };
  container.replaceChildren(pane);
- dialog.showModal();
+ const opener=document.activeElement;
+ if(motion.openDialog)motion.openDialog(dialog,{opener,focus:field});
+ else dialog.showModal();
  pick(groups.find(g=>g.faces.includes(start)),start);
  const watcher=new ResizeObserver(()=>{renderAngle();setSplit(split)});
  watcher.observe(field);

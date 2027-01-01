@@ -3,6 +3,7 @@
 // in original pixels. Even old cameras with a different pose are never warped.
 window.revisionInspector=function(data,jump){
  const box=document.getElementById('revision');
+ const motion=window.campusMotion||{};
  const $=key=>document.getElementById('rev'+key),list=s=>Array.from(box.querySelectorAll(s));
  const text=(tag,s,cn='')=>{const e=document.createElement(tag);e.textContent=s;e.className=cn;return e;};
  const show=(e,b)=>e.hidden=!b, pressed=(e,b)=>e.setAttribute('aria-pressed',String(b));
@@ -86,8 +87,10 @@ window.revisionInspector=function(data,jump){
    });
    const l=mode==='old'?'old':'photo',r=mode==='prior'?'old':'new';
    for(const [el,k,side]of [[a,l,'left'],[b,r,'right']]){
-     el.alt=row.name+' · '+labels[k];
-     if(el.getAttribute('src')!==row[k])el.src=row[k];
+     const alt=row.name+' · '+labels[k];
+     el.alt=alt;
+     if(motion.swapImage)motion.swapImage(el,row[k],{alt,busyTarget:root,loadingLabel:'正在读取对照图像…'});
+     else if(el.getAttribute('src')!==row[k])el.src=row[k];
      document.getElementById(side+'Tag').textContent=labels[k];
    }
    split.setAttribute('aria-label','拖动'+labels[l]+'和'+labels[r]+'的分界线');
@@ -406,6 +409,10 @@ window.revisionInspector=function(data,jump){
    if(category==='grid')hint='点选色格或用方向键定位，按 0 看全图。每格表示本版与前版相对原片的色差变化，色标在 ±12 饱和。光照、遮挡和位置变化都会影响结果。'+(row.moved?'该方向调整过相机。':'');
    msg.textContent=hint;
    change(['photo','prior','old'].includes(pair)?pair:mode);
+   if(motion.prefetch){
+     const near=[all[(idx(row.id)+1)%all.length],all[(idx(row.id)+all.length-1)%all.length]];
+     motion.prefetch(near.flatMap(q=>[q.old,q.new,q.photo]));
+   }
    results();focus(measure);
  }
  select.onchange=()=>nav(select.value);
@@ -430,6 +437,7 @@ window.revisionInspector=function(data,jump){
    (handle?split:sheet).focus({preventScroll:true});
    drag={id:e.pointerId,cx,cy,x:e.clientX,y:e.clientY,handle};
    sheet.setPointerCapture(e.pointerId);
+   sheet.dataset.motionDragging='true';
    if(handle){split.value=clamp(p*100,0,100);paint();}
  };
  sheet.onpointermove=e=>{
@@ -438,7 +446,7 @@ window.revisionInspector=function(data,jump){
    else{cx=drag.cx-(e.clientX-drag.x)/iw;cy=drag.cy-(e.clientY-drag.y)/ih;}
    paint();
  };
- sheet.onpointerup=sheet.onpointercancel=sheet.onlostpointercapture=()=>{drag=null;};
+ sheet.onpointerup=sheet.onpointercancel=sheet.onlostpointercapture=()=>{drag=null;delete sheet.dataset.motionDragging;};
  sheet.ondblclick=e=>{if(e.target!==split){if(mag>1)reset();else zoom(2,e.offsetX-w/2,e.offsetY-h/2);}};
  sheet.addEventListener('wheel',e=>{
    if(e.ctrlKey||e.metaKey)return;

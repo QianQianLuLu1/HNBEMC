@@ -3,6 +3,7 @@
 // source coordinates as the mesh records, independently of canvas resolution.
 window.layerInspector=function(data,atlas){
  const $=s=>document.getElementById('lm'+s),view=$('View'),ctx=view.getContext('2d');
+ const motion=window.campusMotion||{};
  const area=document.getElementById('layers'),groups=data.map,bg=data.backdrop;
  const colors={a:'#4a7b8d',b:'#a35d43',p:'#657371',r:'#a86a12',f:'#416ca3',t:'#387755',h:'#917a30',m:'#b68c22',u:'#3a5563',d:'#8d4986'};
  const labels={a:'校界水域',b:'楼栋',p:'铺装',r:'路轴',f:'设施',t:'乔灌木',h:'草坡线',m:'标线',u:'路面部件',d:'复测点'};
@@ -427,7 +428,9 @@ window.layerInspector=function(data,atlas){
    $('Focus').disabled=!o;
    $('Plan').href=o?.kind==='b'?'#map/'+o.p.编号:'#map';
    for(const el of $('List').querySelectorAll('.lmLine'))el.setAttribute('aria-current',String(el.dataset.id===o?.id));
-   details();redraw();
+   details();
+   motion.animate?.($('Detail'),[{opacity:0,transform:'translate3d(0,8px,0)'},{opacity:1,transform:'none'}],{duration:260});
+   redraw();
  }
  function toggleLayer(k){
    if(clearance?.kind===k)clearance=null;
@@ -436,7 +439,9 @@ window.layerInspector=function(data,atlas){
      if(active?.kind===k)select(null);
    }else on.add(k);
    stack=stack.filter(o=>on.has(o.kind));pressed(toggles[k],on.has(k));
-   details();redraw();
+   details();
+   motion.animate?.($('Detail'),[{opacity:0,transform:'translate3d(0,8px,0)'},{opacity:1,transform:'none'}],{duration:220});
+   redraw();
  }
  function details(){
    if(section.current)return;
@@ -585,8 +590,9 @@ window.layerInspector=function(data,atlas){
    if(results.length>maxShown){
      const more=action('再显示 '+Math.min(80,results.length-maxShown)+' 项',()=>{
        const y=list.scrollTop;maxShown+=80;drawResults();list.scrollTop=y;
-     });more.id='lmMore';list.append(more);
+      });more.id='lmMore';list.append(more);
    }
+   motion.animate?.(list,[{opacity:0,transform:'translate3d(0,6px,0)'},{opacity:1,transform:'none'}],{duration:220});
  }
  function filter(){
    const term=normalize(pick.value),kind=category.value,state=limit.value;
@@ -652,7 +658,8 @@ window.layerInspector=function(data,atlas){
  view.onpointerdown=e=>{
    if(e.button!==0)return;
    view.focus({preventScroll:true});view.setPointerCapture(e.pointerId);
-   pointers.set(e.pointerId,relative(e));hover=null;startGrip();redraw();
+   pointers.set(e.pointerId,relative(e));hover=null;startGrip();
+   view.dataset.motionDragging='true';redraw();
  };
  view.onpointermove=e=>{
    const xy=relative(e);
@@ -678,6 +685,7 @@ window.layerInspector=function(data,atlas){
    if(!pointers.has(e.pointerId))return;
    const tapped=pointers.size===1&&!grip?.dragging&&!cancel;
    pointers.delete(e.pointerId);startGrip(true);
+   if(!pointers.size)delete view.dataset.motionDragging;
    if(!tapped)return;
    ptCursor=local(relative(e));
    if(measure){

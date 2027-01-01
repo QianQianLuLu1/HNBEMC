@@ -1,0 +1,111 @@
+/* Shared motion foundation for the offline atlas. */
+:root {
+  --motion-fast: 160ms;
+  --motion-base: 280ms;
+  --motion-slow: 520ms;
+  --motion-ease: cubic-bezier(.22,.8,.22,1);
+  --motion-ease-in: cubic-bezier(.4,0,1,1);
+  --motion-ease-out: cubic-bezier(0,0,.2,1);
+}
+
+@keyframes motion-page-enter {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes motion-page-leave {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translate3d(0, -10px, 0) scale(.992); }
+}
+@keyframes motion-dialog-enter {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(.975); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes motion-dialog-leave {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translate3d(0, 10px, 0) scale(.985); }
+}
+@keyframes motion-shimmer {
+  from { background-position: 180% 0; }
+  to { background-position: -80% 0; }
+}
+
+/* These classes are also used by the JS fallback when View Transitions are absent. */
+.motion-page-entering { animation: motion-page-enter var(--motion-slow) var(--motion-ease) both; }
+.motion-page-leaving { animation: motion-page-leave var(--motion-base) var(--motion-ease-in) both; }
+.motion-dialog-entering { animation: motion-dialog-enter var(--motion-base) var(--motion-ease) both; }
+.motion-dialog-leaving { animation: motion-dialog-leave var(--motion-fast) var(--motion-ease-in) both; }
+
+#viewer.motion-dialog-open::backdrop { animation: motion-backdrop-in var(--motion-base) var(--motion-ease-out) both; }
+#viewer.motion-dialog-closing::backdrop { animation: motion-backdrop-out var(--motion-fast) var(--motion-ease-in) both; }
+@keyframes motion-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes motion-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+
+.motion-swap-old {
+  pointer-events: none !important;
+  user-select: none !important;
+  z-index: 5 !important;
+}
+.motion-swap-busy { position: relative; }
+.motion-swap-busy::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .22;
+  background: linear-gradient(105deg, transparent 30%, #fff8 48%, transparent 66%);
+  background-size: 220% 100%;
+  animation: motion-shimmer 1.1s linear infinite;
+}
+.motion-status {
+  position: absolute;
+  inset: auto 12px 12px auto;
+  z-index: 8;
+  max-width: min(70%, 360px);
+  padding: 7px 10px;
+  color: #fff;
+  background: #0b2f29e8;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  box-shadow: 0 5px 18px #062b2366;
+}
+.motion-status[data-motion-error="true"] { background: #713b2de8; }
+
+/* Shared interaction feedback. Existing component rules keep their colors. */
+:where(button, a.outline, .segmented button, .navigation button, .zoomers button, #plateTools button, #sheetTools button, #viewer #dismiss) {
+  transition: transform var(--motion-fast) var(--motion-ease),
+              background-color var(--motion-fast) var(--motion-ease),
+              color var(--motion-fast) var(--motion-ease),
+              border-color var(--motion-fast) var(--motion-ease),
+              box-shadow var(--motion-fast) var(--motion-ease);
+}
+:where(button, a.outline, .segmented button, .navigation button, .zoomers button, #plateTools button, #sheetTools button, #viewer #dismiss):hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+:where(button, a.outline, .segmented button, .navigation button, .zoomers button, #plateTools button, #sheetTools button, #viewer #dismiss):active:not(:disabled) {
+  transform: translateY(0) scale(.975);
+  transition-duration: 80ms;
+}
+:where(.thumb, .reference, .entry, .lmLine, .compareRow, #plateStrip a) {
+  transition: transform var(--motion-fast) var(--motion-ease),
+              background-color var(--motion-fast) var(--motion-ease),
+              box-shadow var(--motion-fast) var(--motion-ease),
+              color var(--motion-fast) var(--motion-ease);
+}
+:where(.thumb, .reference, .entry, .lmLine, .compareRow, #plateStrip a):hover { transform: translateX(3px); }
+:where(.thumb[aria-current], .reference[aria-current], .entry[aria-current], .lmLine[aria-current="true"], #plateStrip a[aria-current]) { transform: translateX(0); }
+
+/* Image containers opt into a subtle crossfade without affecting the canvas. */
+[data-motion-swap] { isolation: isolate; }
+[data-motion-dragging="true"], .panDragging, #plan:active, #lmView:active { transition: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .motion-page-entering, .motion-page-leaving, .motion-dialog-entering, .motion-dialog-leaving { animation: none !important; }
+  .motion-swap-busy::after { display: none; }
+}

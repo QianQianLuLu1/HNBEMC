@@ -4,12 +4,13 @@
 window.campusTrio = function (records, start, dialog, content, onPick) {
  const pane=document.querySelector('#trioTemplate').content.firstElementChild.cloneNode(true);
  const q=s=>pane.querySelector(s), views=q('.trioViews'), select=q('#trioSelect');
+ const motion=window.campusMotion||{};
  q('[data-release]').textContent=window.CAMPUS.version;
  const area=views.querySelector('figure');
  const frames=Array.from(pane.querySelectorAll('.trioImage'));
  const clip=(v,a,b)=>Math.min(b,Math.max(a,v));
  let idx=records.findIndex(r=>r.id===start),width=1,height=1;
- let mag=1,cx=.5,cy=.5,iw=1,ih=1,dw=1,dh=1,drag=null;
+ let mag=1,cx=.5,cy=.5,iw=1,ih=1,dw=1,dh=1,drag=null,pickSerial=0;
 
  function paint(){
    const mw=area.clientWidth,mh=area.clientHeight-area.querySelector('figcaption').offsetHeight;
@@ -48,15 +49,22 @@ window.campusTrio = function (records, start, dialog, content, onPick) {
    [width,height]=row.px;
    select.value=row.id;
    const sources=[row.photo,row.prior,row.preview];
-   frames.forEach((f,k)=>{
+   const pending=frames.map((f,k)=>{
      const im=f.firstElementChild;
      im.alt=row.title+' · '+f.nextElementSibling.textContent;
+     if(motion.swapImage)return motion.swapImage(im,sources[k],{alt:im.alt,busyTarget:views,loadingLabel:'正在读取三图…'});
      im.src=sources[k];
+     return true;
    });
    views.dataset.photo=row.id;
    views.setAttribute('aria-label',row.title+'三图同看，加减键缩放，方向键平移，0 复位');
    reset();
    if(notify)onPick(row.id);
+   const serial=++pickSerial;
+   Promise.all(pending).then(()=>{
+     if(serial!==pickSerial)return;
+     motion.busy?.(views,false);
+   });
  }
  records.forEach((r,i)=>select.append(new Option(String(i+1).padStart(2,'0')+'　'+r.title,r.id)));
  select.onchange=()=>pick(select.selectedIndex);
@@ -78,6 +86,7 @@ window.campusTrio = function (records, start, dialog, content, onPick) {
      e.preventDefault();views.focus({preventScroll:true});
      drag={x:e.clientX,y:e.clientY,uid:e.pointerId,cx,cy,shifted:false};
      frame.setPointerCapture(e.pointerId);
+     views.dataset.motionDragging='true';
    };
    frame.onpointermove=e=>{
      if(!drag||e.pointerId!==drag.uid)return;
@@ -95,7 +104,7 @@ window.campusTrio = function (records, start, dialog, content, onPick) {
        else zoom(2,...offset(e),true);
      }
    };
-   frame.onlostpointercapture=frame.onpointercancel=e=>{if(e.pointerId===drag?.uid)drag=null;};
+   frame.onlostpointercapture=frame.onpointercancel=e=>{if(e.pointerId===drag?.uid){drag=null;delete views.dataset.motionDragging;}};
  }
  pane.onkeydown=e=>{
    if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('select,input'))return;
@@ -112,7 +121,9 @@ window.campusTrio = function (records, start, dialog, content, onPick) {
    e.preventDefault();
  };
  content.replaceChildren(pane);
- dialog.showModal();
+ const opener=document.activeElement;
+ if(motion.openDialog)motion.openDialog(dialog,{opener,focus:views});
+ else dialog.showModal();
  pick(idx,false);
  const resize=new ResizeObserver(paint);
  resize.observe(area);

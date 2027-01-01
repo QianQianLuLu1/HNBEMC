@@ -2,9 +2,25 @@
 (() => {
  const $ = s => document.querySelector(s);
  const $$ = s => Array.from(document.querySelectorAll(s));
+ if('scrollRestoration' in history)history.scrollRestoration='manual';
  const DATA=window.CAMPUS, all=DATA.views;
  const photos=DATA.photos, records=DATA.buildings;
  const release=DATA.version;
+ const motion=window.campusMotion||{};
+ const pageSection=key=>document.getElementById(key==='compare'?'gallery':key);
+ const focusTarget=section=>{
+   const heading=section?.querySelector('h1,[aria-live="polite"]');
+   if(heading&&!heading.hasAttribute('tabindex'))heading.tabIndex=-1;
+   return heading;
+ };
+ const swapMedia=(target,source,options={})=>{
+   if(!target||!source)return Promise.resolve(false);
+   if(typeof motion.swapImage==='function')return motion.swapImage(target,source,options);
+   target.src=source;
+   if(options.alt!=null)target.alt=options.alt;
+   return Promise.resolve(true);
+ };
+ const prefetchMedia=sources=>typeof motion.prefetch==='function'&&motion.prefetch(sources);
  document.title+=' · '+release;
  $$('[data-release]').forEach(node=>node.textContent=release);
  $('#modelDownload').href=DATA.model;
@@ -29,7 +45,8 @@
  };
  const arrow='<svg><use href="#arrow"/></svg>';
  const modal=$('#viewer'), content=$('#lightContent');
- let page='',prevPage='',currentId='',mode='both',cut=35;
+ let page='',prevPage='',currentId='',mode='both',cut=35,initialRender=true;
+ let modalOpener=null;
  const revision=window.revisionInspector(DATA.revision,jump);
  const site=window.campusSite(DATA.site,jump);
  let layers;
@@ -45,13 +62,21 @@
  function render(top=true){
    let [p,id,target,model]=location.hash.slice(1).split('/');
    if(p==='more'){p='compare';id=id||'10';}
-   prevPage=page;page=['revision','precinct','compare','measure','photos','map','layers','survey','notes'].includes(p)?p:'revision';
+   prevPage=page;
+   const nextPage=['revision','precinct','compare','measure','photos','map','layers','survey','notes'].includes(p)?p:'revision';
+   const oldSection=pageSection(page);
+   page=nextPage;
+   const nextSection=pageSection(page);
+   const pageChanged=Boolean(oldSection&&nextSection&&oldSection!==nextSection);
    const allowed=page==='map'?records.some(b=>b.tag===id):book().some(b=>b.id===id);
    currentId=allowed?id:memory[page];
    memory[page]=currentId;
    $$('nav a').forEach(a=>active(a,a.dataset.page===(page==='layers'?'map':page)));
-   show($('#gallery'),page==='compare');
-   ['photos','map','layers','measure','notes','revision','precinct','survey'].forEach(t=>show($('#'+t),t===page));
+   // Keep the destination mounted while its content is prepared. The motion
+   // controller hides the previous page after its exit animation completes.
+   ['photos','map','layers','measure','notes','revision','precinct','survey','gallery']
+     .forEach(t=>{const section=$('#'+t);if(section&&section!==oldSection&&section!==nextSection)show(section,false);});
+   if(nextSection)show(nextSection,true);
    if(page==='revision')revision(id,target,model);
    if(page==='precinct')site.plate(id);
    if(page==='survey')site.sheet(id,target);
@@ -68,10 +93,25 @@
      if(!layers)layers=window.layerInspector(window.CAMPUS_MAP,DATA);
      layers(id,target,model);
    }
-   if(modal.open)modal.close();
+   if(modal.open){motion.forgetDialogOpener?.(modal);modal.close();}
    if(page==='photos'&&target==='pan')openPanorama(currentId);
    if(page==='photos'&&target==='trio'&&photosById.get(currentId)?.prior)openTrio(currentId);
-   if(top)window.scrollTo({top:0,behavior:'instant'});
+   if(pageChanged&&typeof motion.transitionPage==='function'){
+     motion.transitionPage({from:oldSection,to:nextSection,focusTarget:focusTarget(nextSection),top});
+   }else if(pageChanged){
+     show(oldSection,false);
+     nextSection.setAttribute('aria-hidden','false');
+     focusTarget(nextSection)?.focus?.({preventScroll:true});
+     if(top)window.scrollTo({top:0,behavior:'auto'});
+   }else if(nextSection){
+     nextSection.setAttribute('aria-hidden','false');
+     if(!oldSection)focusTarget(nextSection)?.focus?.({preventScroll:true});
+     if(top)window.scrollTo({top:0,behavior:!oldSection||typeof motion.reduced==='function'&&motion.reduced()?'auto':'smooth'});
+   }
+   if(initialRender){
+     initialRender=false;
+     window.setTimeout(()=>window.scrollTo({top:0,behavior:'auto'}),0);
+   }
  }
  window.addEventListener('popstate',()=>render());
  document.addEventListener('click',e=>{
@@ -83,7 +123,7 @@
  });
  $$('[data-step]').forEach(b=>b.addEventListener('click',()=>move(+b.dataset.step)));
  document.addEventListener('keydown',e=>{
-   if(modal.open||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,select,textarea')||!['compare','photos'].includes(page))return;
+   if(modal.open||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('#viewer,[contenteditable="true"]')||e.target.matches('input,select,textarea')||!['compare','photos'].includes(page))return;
    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1);}
  });
  function slide(v,photo=false){
@@ -116,10 +156,14 @@
    label('#galleryCount',pad(no+1)+' / '+pad(list.length));
    label('#indexTitle','展示机位');
    const stage=$('#mainStage');
-   stage.querySelector('.new').src=scene.img;
-   stage.querySelector('.new').alt=scene.title+' '+release;
+   const nextSources=[scene.img,scene.old];
+   swapMedia(stage.querySelector('.new'),scene.img,{alt:scene.title+' '+release,busyTarget:stage});
    const before=stage.querySelector('.old');
-   before.src=scene.old;before.alt=scene.title+' 对照版';
+   swapMedia(before,scene.old,{alt:scene.title+' 对照版',busyTarget:stage});
+   const next=list[(no+1)%list.length],prior=list[(no-1+list.length)%list.length];
+   if(next)nextSources.push(next.img,next.old);
+   if(prior)nextSources.push(prior.img,prior.old);
+   prefetchMedia(nextSources);
    setMode(mode);
    $('#fullArt').href=scene.full;
    $('#fullArt').title='打开 '+release+' 的 3840 × 2160 PNG';
@@ -172,7 +216,10 @@
       node=picture(original?record.photo:renderPath(record),record.title);
       label('#lightTitle',record.title+'　·　'+(original?record.source:versionLabel()+' 模型'));
    }
-   content.replaceChildren(node);modal.showModal();
+   content.replaceChildren(node);
+   modalOpener=document.activeElement;
+   if(typeof motion.openDialog==='function')motion.openDialog(modal,{opener:modalOpener,focus:type==='pair'?node.querySelector('input'):$('#dismiss')});
+   else modal.showModal();
    if(type==='pair'){slide(50,true);node.querySelector('input').focus();}
    if(type==='stage'&&page==='compare'&&mode==='both')node.querySelector('input').focus();
  }
@@ -180,7 +227,12 @@
  $('#photoZoom').onclick=()=>enlarge('photo');
  $('#modelZoom').onclick=()=>enlarge('model');
  $('#photoCompare').onclick=()=>enlarge('pair');
- $('#dismiss').onclick=()=>modal.close();
+ const closeViewer=()=>{
+   if(typeof motion.closeDialog==='function')motion.closeDialog(modal,{restoreFocus:true});
+   else modal.close();
+ };
+ $('#dismiss').onclick=closeViewer;
+ if(typeof motion.installDialog==='function')motion.installDialog(modal);
  modal.addEventListener('close',()=>{
    if(modal.open)return;
    const ended=modal.classList.contains('panOpen')?'pan':modal.classList.contains('trioOpen')?'trio':'';
@@ -204,7 +256,7 @@
    modal.classList.remove('trioOpen');modal.classList.add('panOpen');modal.setAttribute('aria-label','同步环看');
    window.campusPanorama(DATA.tours,photosById,id,modal,content);
  }
- modal.addEventListener('click',e=>{if(e.target===content)modal.close()});
+ modal.addEventListener('click',e=>{if(e.target===content)closeViewer()});
  photos.forEach((p,i)=>{
    const option=new Option(pad(i+1)+'　'+p.title,p.id);
    $('#photoSelect').append(option);
@@ -238,7 +290,7 @@
      b.setAttribute('aria-pressed',String(version===b.dataset.version));
      b.title=b.disabled?'早期对照版缺少该方向':'显示 '+versionLabel(b.dataset.version)+' 模型';
    });
-   $('#photoB').src=src;$('#photoB').alt=q.title+' '+versionLabel()+' 模型';
+   swapMedia($('#photoB'),src,{alt:q.title+' '+versionLabel()+' 模型',busyTarget:$('#pair')});
    $('#previewFull').href=src;
    const mean=q.points.reduce((s,r)=>s+(prior?r.old:r.delta),0)/q.points.length;
    const lens=prior?q.oldLens:q.lens;
@@ -287,7 +339,8 @@
    label('#photos .kicker','实拍参照　/　'+pad(index()+1)+' · '+photos.length);
    label('#sourceType',q.source+(q.taken?'　'+q.taken:''));
    label('#photoText',q.note);
-   $('#photoA').src=q.photo;$('#photoA').alt=q.title+'实拍参照';
+   swapMedia($('#photoA'),q.photo,{alt:q.title+'实拍参照',busyTarget:$('#pair')});
+   prefetchMedia([q.photo,q.preview,q.prior]);
    $('#pair').style.setProperty('--ratio',q.px.join('/'));
    $('#online').href=q.url;
    $('#sourceFull').href=q.photo;
